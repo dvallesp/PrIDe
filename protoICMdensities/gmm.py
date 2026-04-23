@@ -2,6 +2,21 @@ import numpy as np
 
 gmm = None 
 
+""" 
+These functions are used to model the PDF of the three global parameters (logM500c, M12, fEdd).
+The GMM is fitted in a transformed space (x, y, z) to reduce the skewness of the data.
+The transformations are:
+- x = logM500c (no transformation)
+- y = sqrt(M12)
+- z = sqrt(fEdd)
+
+These functions serve the purpose of transforming these input parameters to the GMM latent parameters.
+
+The function score_sample takes as input the three global parameters, applies the transformations, 
+evaluates the GMM PDF in the transformed space, and then applies the Jacobian of the transformation 
+to return the PDF in the original space.
+"""
+
 def load_gmm(gmmfunction):
     global gmm
     gmm = gmmfunction
@@ -34,6 +49,16 @@ def transform_derivative_z(z):
     return np.nan_to_num(1/(2*np.sqrt(z)), posinf=0., neginf=0.)
 
 def score_sample(logM500c, M12, fEdd, do_meshgrid=False):
+    """ 
+    Returns the PDF value at the given input parameters.
+
+    The input can either be:
+    - scalars: in this case, the output is a scalar PDF value at the given input parameters
+    - 1d arrays: in this case, the output is a 1d array of PDF values at the given input parameters
+    - if do_meshgrid=True, the input can be 1d arrays of different lengths, in which case the output is a 
+        3d array of PDF values at the meshgrid of input parameters; the output is reshaped to have dimensions 
+        (len(logM500c), len(M12), len(fEdd)).
+    """
     reshape_array=False
     if np.isscalar(logM500c):
         logM500c = np.array([logM500c])
