@@ -66,7 +66,8 @@ def score_sample(logM500c, M12, fEdd, do_meshgrid=False):
         fEdd = np.array([fEdd])
     if do_meshgrid:
         n1, n2, n3 = len(logM500c), len(M12), len(fEdd)
-        XVARS = np.array(np.meshgrid(logM500c, M12, fEdd, indexing='ij')).T.reshape(-1, 3)
+        #XVARS = np.array(np.meshgrid(logM500c, M12, fEdd, indexing='ij')).T.reshape(-1, 3)
+        XVARS = np.stack(np.meshgrid(logM500c, M12, fEdd, indexing='ij'), axis=-1).reshape(-1, 3)
         logM500c = XVARS[:, 0]
         M12 = XVARS[:, 1]
         fEdd = XVARS[:, 2]
@@ -77,6 +78,5 @@ def score_sample(logM500c, M12, fEdd, do_meshgrid=False):
     prob *= transform_derivative_x(inverse_transform_x(x[:, 0])) * transform_derivative_y(inverse_transform_y(x[:, 1])) * transform_derivative_z(inverse_transform_z(x[:, 2]))
     
     if reshape_array:
-        prob = prob.reshape(n1, n2, n3)
-        ## This is untested for n1 != n2 != n3, I should really check!
+        prob = prob.reshape(n1, n2, n3).T
     return prob
