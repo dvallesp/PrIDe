@@ -1,6 +1,6 @@
 import numpy as np
 
-def inverse_sample_1d(pdf_function, Nsamples, xmin=-1, xmax=1, ngrid=1000):
+def inverse_sample_1d(pdf_function, Nsamples, xmin=-1, xmax=1, ngrid=1000, verbose=False):
     iterate = True
     while iterate:
         x = np.linspace(xmin, xmax, ngrid)
@@ -19,7 +19,9 @@ def inverse_sample_1d(pdf_function, Nsamples, xmin=-1, xmax=1, ngrid=1000):
             iterate = False
 
         if iterate:
-            print(f"Adjusting range to [{xmin:.2f}, {xmax:.2f}] to capture the tails of the distribution.")
+            if verbose:
+                print(f"p(left)={pleft:.2e}, p(right)={pright:.2e}, pmax={pmax:.2e}")
+                print(f"Adjusting range to [{xmin:.2f}, {xmax:.2f}] to capture the tails of the distribution.")
             continue
         ## Finish iterative range adjustment
 
