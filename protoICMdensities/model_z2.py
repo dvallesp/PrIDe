@@ -11,7 +11,9 @@ from . import density_model
 from . import fitdata
 
 params = fitdata.fitparams_z2.copy()
+params_offset = fitdata.fit_offsets_BCGgas_z2.copy()
 
+### Density model
 def variables_f_to_densitymodel(M500c, m12, fEdd):
     logn0_0, logn0_M1, logn0_M2, logn0_D1, logn0_D2, logn0_f1, logn0_f2, logn0_MD, logn0_Mf, logn0_Df, \
     logrc_0, logrc_M1, logrc_M2, logrc_D1, logrc_D2, logrc_f1, logrc_f2, logrc_MD, logrc_Mf, logrc_Df, \
@@ -57,3 +59,18 @@ def f_sigma(r, M500c, m12, fEdd):
     sigma = sigma0 + sigma1 * np.log10(r/rsigma0)**2
     return sigma
 
+
+### Centre offset model
+def variables_offset_model(M500c, m12, fEdd):
+    mulog_0, mulog_M1, mulog_M2, mulog_D1, mulog_D2, mulog_f1, mulog_f2, mulog_MD, mulog_Mf, mulog_Df, \
+    sigmalog_0, sigmalog_M1, sigmalog_M2, sigmalog_D1, sigmalog_D2, sigmalog_f1, sigmalog_f2, sigmalog_MD, sigmalog_Mf, sigmalog_Df = \
+        params_offset
+    
+    logM = np.log10(M500c/1e13)
+
+    mulog = mulog_0 + mulog_M1*logM + mulog_M2*logM**2 + mulog_D1*m12 + mulog_D2*m12**2 + mulog_f1*fEdd + mulog_f2*fEdd**2 + \
+            mulog_MD*logM*m12 + mulog_Mf*logM*fEdd + mulog_Df*m12*fEdd
+    sigmalog = sigmalog_0 + sigmalog_M1*logM + sigmalog_M2*logM**2 + sigmalog_D1*m12 + sigmalog_D2*m12**2 + sigmalog_f1*fEdd + sigmalog_f2*fEdd**2 + \
+            sigmalog_MD*logM*m12 + sigmalog_Mf*logM*fEdd + sigmalog_Df*m12*fEdd
+
+    return mulog, sigmalog
