@@ -74,3 +74,31 @@ def f_model_with_offset(r, M500c, m12, fEdd, percentiles=[16, 50, 84], Nsamples=
     profpercentiles = np.percentile(proflist, percentiles, axis=0)
 
     return profmean, profpercentiles
+
+
+def comoving_to_physical_density(n, z):
+    """ 
+    Convert a comoving density to a physical density at redshift z.
+    """
+    return n * (1 + z)**3
+
+
+def physical_to_comoving_density(n, z):
+    """ 
+    Convert a physical density at redshift z to a comoving density.
+    """
+    return n / (1 + z)**3   
+
+
+def comoving_to_physical_radius(r, z):
+    """ 
+    Convert a comoving radius to a physical radius at redshift z.
+    """
+    return r / (1 + z)
+
+
+def physical_to_comoving_radius(r, z):
+    """ 
+    Convert a physical radius at redshift z to a comoving radius.
+    """
+    return r * (1 + z)
