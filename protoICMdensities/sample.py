@@ -2,13 +2,32 @@ import numpy as np
 from . import gmm
 
 def inverse_sample_1d(pdf_function, Nsamples, xmin=-1, xmax=1, ngrid=1000, verbose=False):
+    """ 
+    Sample a one-dimensional probability distribution function (PDF) using inverse transform sampling.
+
+    Arguments:
+        - pdf_function: a function that takes a 1D array of x values and returns the corresponding PDF values; 
+                the PDF does not need to be normalised, but it should be non negative and integrable within 
+                (xmin, xmax)
+        - Nsamples: the number of samples to draw from the distribution
+        - xmin, xmax: the range within which to sample; 
+                the function will automatically adjust the range if the PDF is not negligible at the boundaries,
+                but it's good to set it a priori to avoid unnecessary iterations. 
+                Note: these parameters do not serve to sample only within a range; this has to be done by the caller
+                    by setting the PDF to zero outside the desired range.
+        - ngrid: the number of points for the inverse transform
+        - verbose: whether to print information about the iterative range adjustment process
+
+    Returns:
+        - samples: a 1D array of samples drawn from the distribution defined by pdf_function
+    """
     iterate = True
     while iterate:
         x = np.linspace(xmin, xmax, ngrid)
         p = pdf_function(x)
         p = np.clip(p, 0, np.inf) # Ensure the integral is not going to diverge
         
-        ## Iterate if we didn't properly fix the range; but we really should do it when calling the function though!
+        ## Iterate if we didn't properly set the range; but we really should do it when calling the function, though!
         pmax = p.max()
         pleft = p[0]
         pright = p[-1]
@@ -45,8 +64,36 @@ def sample_parameter_space(N,
                             final_transform_variables = {'x': lambda x: 10**x, 'y': lambda y: y, 'z': lambda z: z},
                             verbose=False):
     """
-    WRITE A DOCSTRING!
-    
+    Obtains samples of the parameter space defined by the GMM, with the possibility to fix some parameters to given 
+        values, or to sample some parameters from custom PDFs instead of the GMM, and to account for the necessary
+        transformations of the variables for the GMM. 
+
+    Arguments:
+        - N: the number of samples to draw
+        - fixed_params: a dictionary with keys 'x', 'y', 'z' and values either None (if the variable is not fixed) or 
+            a scalar value to which to fix the variable
+        - custom_pdf_params: a dictionary with keys 'x', 'y', 'z' and values either None (if the variable is not 
+            sampled from a custom PDF) or a function that takes a 1D array of x values and returns the corresponding 
+            PDF values; the PDF does not need to be normalised, but it should be non negative and integrable within 
+            the bounds defined
+        - bounds_params: a dictionary with keys 'x', 'y', 'z' and values [min, max] defining the bounds within which 
+            to sample each variable; 
+        - variable_names: a list of the variable names, in the order corresponding to the GMM input space 
+            (default: ['x', 'y', 'z'])
+        - pdf_operation_on_samples: a dictionary with keys 'x', 'y', 'z' and values either None (if no operation is to 
+            be applied) or a function that takes a 1D array of x values and returns the corresponding transformed values.
+            This operation is the one applied to go from the GMM input space to the original variable space.
+        - pdf_operation_on_samples_inverse: a dictionary with keys 'x', 'y', 'z' and values either None (if no operation is to 
+            be applied) or a function that takes a 1D array of x values and returns the corresponding transformed values. 
+            This operation is the one applied to go from the original variable space to the GMM input space.
+            That is to say, it is the inverse of the operation defined in pdf_operation_on_samples.
+        - final_transform_variables: a dictionary with keys 'x', 'y', 'z' and values either None (if no operation is to 
+            be applied) or a function that takes a 1D array of x values and returns the corresponding transformed values. 
+            This operation is applied at the end, and does not affect the sampling process.
+        - verbose: whether to print information about the sampling process
+
+    Returns:
+        - samples: a 2D array of shape (N, len(variable_names)) with the sampled parameter values.
     """
     custom_pdf_variables = [v for v in variable_names if custom_pdf_params[v] is not None]
     fixed_pdf_variables = [v for v in variable_names if fixed_params[v] is not None]
