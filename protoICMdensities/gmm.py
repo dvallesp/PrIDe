@@ -22,30 +22,57 @@ def load_gmm(gmmfunction):
     gmm = gmmfunction
 
 def transform_x(x):
+    """
+    From logM500c to x (no transformation)
+    """
     return x
 
 def transform_y(y):
+    """
+    From M12 to y (sqrt transformation)
+    """
     return np.sqrt(y)
 
 def transform_z(z):
+    """ 
+    From fEdd to z (sqrt transformation)
+    """
     return np.sqrt(z)
 
 def inverse_transform_x(x):
+    """ 
+    From x to logM500c (no transformation)
+    """
     return x
 
 def inverse_transform_y(y):
+    """
+    From y to M12 (inverse of sqrt transformation)
+    """
     return y**2
 
 def inverse_transform_z(z):
+    """ 
+    From z to fEdd (inverse of sqrt transformation)
+    """
     return z**2
 
 def transform_derivative_x(x):
+    """
+    d x / d logM500c (derivative of the transformation)
+    """
     return 1
 
 def transform_derivative_y(y):
+    """
+    d y / d M12 (derivative of the transformation)
+    """
     return np.nan_to_num(1/(2*np.sqrt(y)), posinf=0., neginf=0.)
 
 def transform_derivative_z(z):
+    """
+    d z / d fEdd (derivative of the transformation)
+    """
     return np.nan_to_num(1/(2*np.sqrt(z)), posinf=0., neginf=0.)
 
 def score_sample(logM500c, M12, fEdd, do_meshgrid=False):
