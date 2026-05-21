@@ -15,6 +15,19 @@ params_offset = fitdata.fit_offsets_BCGgas_z2.copy()
 
 ### Density model
 def variables_f_to_densitymodel(M500c, m12, fEdd):
+    r""" 
+    This function takes the global parameters (M500c, m12, fEdd) and computes the 11 parameters of the density model 
+        and its uncertainty, using the quadratic functions defined by the fit parameters in fitdata.py.
+
+    Arguments:
+        - M500c: the mass of the halo
+        - m12: the 1st to 2nd galaxy mass ratio
+        - fEdd: the average Eddington ratio of the central SMBH
+
+    Returns:
+        - n0, rc, alpha, beta, n02, rc2, beta2, nout, sigma0, sigma1, rsigma0: the parameters of the density model 
+            and its uncertainty, computed from the global parameters.
+    """
     logn0_0, logn0_M1, logn0_M2, logn0_D1, logn0_D2, logn0_f1, logn0_f2, logn0_MD, logn0_Mf, logn0_Df, \
     logrc_0, logrc_M1, logrc_M2, logrc_D1, logrc_D2, logrc_f1, logrc_f2, logrc_MD, logrc_Mf, logrc_Df, \
     alpha_0, alpha_M1, alpha_M2, alpha_D1, alpha_D2, alpha_f1, alpha_f2, alpha_MD, alpha_Mf, alpha_Df, \
@@ -50,10 +63,35 @@ def variables_f_to_densitymodel(M500c, m12, fEdd):
     return n0, rc, alpha, beta, n02, rc2, beta2, nout, sigma0, sigma1, rsigma0 ### I stop here after just including the variables here; I should add them to all functions below, initial, bounds, ...
 
 def f_model(r, M500c, m12, fEdd):
+    r"""
+    Compute the comoving electron number density at a given radius using the density model at z=2.
+
+    Arguments:
+        - r: the radius at which to compute the density (scalar or array)
+        - M500c: the mass of the halo
+        - m12: the 1st to 2nd galaxy mass ratio
+        - fEdd: the average Eddington ratio of the central SMBH
+
+    Returns:
+        - the density at radius r
+    """
     variables_densitymodel = variables_f_to_densitymodel(M500c, m12, fEdd)
     return density_model.densitymodel(r, *variables_densitymodel[:-3])
 
 def f_sigma(r, M500c, m12, fEdd):
+    r""" 
+    Compute the uncertainty (in dex) on the comoving electron number density at a given radius using the density model at z=2, 
+        given by a log-parabola with parameters sigma0, sigma1, rsigma0, which are computed from the global parameters 
+
+    Args:
+        - r: the radius at which to compute the uncertainty (scalar or array)
+        - M500c: the mass of the halo
+        - m12: the 1st to 2nd galaxy mass ratio
+        - fEdd: the average Eddington ratio of the central SMBH
+
+    Returns:
+        - the uncertainty on the density at radius r, in dex
+    """
     variables_densitymodel = variables_f_to_densitymodel(M500c, m12, fEdd)
     n0, rc, alpha, beta, n02, rc2, beta2, nout, sigma0, sigma1, rsigma0 = variables_densitymodel
     sigma = sigma0 + sigma1 * np.log10(r/rsigma0)**2
@@ -62,6 +100,19 @@ def f_sigma(r, M500c, m12, fEdd):
 
 ### Centre offset model
 def variables_offset_model(M500c, m12, fEdd):
+    """
+    Compute the parameters of the log-normal distribution for the centre offsets, given the global parameters, 
+        using the quadratic functions defined by the fit parameters in fitdata.py.
+
+    Arguments:
+        - M500c: the mass of the halo
+        - m12: the 1st to 2nd galaxy mass ratio
+        - fEdd: the average Eddington ratio of the central SMBH
+
+    Returns:
+        - mulog, sigmalog: the parameters of the log-normal distribution for the centre offsets, 
+            computed from the global parameters.
+    """
     mulog_0, mulog_M1, mulog_M2, mulog_D1, mulog_D2, mulog_f1, mulog_f2, mulog_MD, mulog_Mf, mulog_Df, \
     sigmalog_0, sigmalog_M1, sigmalog_M2, sigmalog_D1, sigmalog_D2, sigmalog_f1, sigmalog_f2, sigmalog_MD, sigmalog_Mf, sigmalog_Df = \
         params_offset

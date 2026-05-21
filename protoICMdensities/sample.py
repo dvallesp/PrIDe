@@ -2,7 +2,7 @@ import numpy as np
 from . import gmm
 
 def inverse_sample_1d(pdf_function, Nsamples, xmin=-1, xmax=1, ngrid=1000, verbose=False):
-    """ 
+    r""" 
     Sample a one-dimensional probability distribution function (PDF) using inverse transform sampling.
 
     Arguments:
@@ -63,7 +63,7 @@ def sample_parameter_space(N,
                             pdf_operation_on_samples_inverse = {'x': None, 'y': lambda y: np.sqrt(y), 'z': lambda z: np.sqrt(z)},
                             final_transform_variables = {'x': lambda x: 10**x, 'y': lambda y: y, 'z': lambda z: z},
                             verbose=False):
-    """
+    r"""
     Obtains samples of the parameter space defined by the GMM, with the possibility to fix some parameters to given 
         values, or to sample some parameters from custom PDFs instead of the GMM, and to account for the necessary
         transformations of the variables for the GMM. 
