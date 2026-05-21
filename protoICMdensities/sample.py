@@ -41,10 +41,11 @@ def sample_parameter_space(N,
                             bounds_params = {'x': [13, 15], 'y': [0, 1], 'z': [0, 0.7]},
                             variable_names = ['x', 'y', 'z'],
                             pdf_operation_on_samples = {'x': None, 'y': lambda y: y**2, 'z': lambda z: z**2},
+                            pdf_operation_on_samples_inverse = {'x': None, 'y': lambda y: np.sqrt(y), 'z': lambda z: np.sqrt(z)},
                             final_transform_variables = {'x': lambda x: 10**x, 'y': lambda y: y, 'z': lambda z: z},
                             verbose=False):
     """
-    
+    WRITE A DOCSTRING!
     
     """
     custom_pdf_variables = [v for v in variable_names if custom_pdf_params[v] is not None]
@@ -68,13 +69,20 @@ def sample_parameter_space(N,
     # The 'custom' variables are sampled from their PDFs,
     for v in custom_pdf_variables:
         i = dim[v]
-        samples[:, i] = inverse_sample_1d(custom_pdf_params[v], N, 
-                                          xmin=bounds_params[v][0], xmax=bounds_params[v][1])
+        operation = pdf_operation_on_samples_inverse[v]
+        if operation is None:
+            operation = lambda x: x
+        samples[:, i] = operation(inverse_sample_1d(custom_pdf_params[v], N, 
+                                                    xmin=bounds_params[v][0], xmax=bounds_params[v][1])
+        )
         
     # The fixed variables are even easier! 
     for v in fixed_pdf_variables:
         i = dim[v]
-        samples[:, i] = fixed_params[v]
+        operation = pdf_operation_on_samples_inverse[v]
+        if operation is None:
+            operation = lambda x: x
+        samples[:, i] = operation(fixed_params[v])
 
     if len(free_variables) > 0:
         # Now, let's carefully go through the free variables, subject to the conditional distribution given by the 
@@ -146,7 +154,7 @@ def sample_parameter_space(N,
                 np.zeros(len(v_idx)), cond_cov, size=len(idx)
             ) + cond_mean
 
-        for v in free_variables:
+        for v in free_variables + custom_pdf_variables + fixed_pdf_variables:
             i = dim[v]
             if pdf_operation_on_samples[v] is not None:
                 samples[:, i] = pdf_operation_on_samples[v](samples[:, i])
