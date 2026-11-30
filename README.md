@@ -1,6 +1,6 @@
 # PrIDe: protoICMdensities
 
-`PrIDe` (the `protoICMdensities` package) provides comoving electron density profiles for the intracluster medium (ICM) of protoclusters. It implements the models for the electron density profile $n_e(r)$, the centre-offset distribution $\Delta_r$, and the Gaussian mixture model (GMM) fitted to the parameter space, as presented in [I'LL PUT THE REFERENCE HERE WHEN THE PAPER IS PUBLISHED].
+`PrIDe` (the `protoICMdensities` package) provides comoving electron density profiles for the intracluster medium (ICM) of protoclusters. It implements the models for the electron density profile $n_e(r)$, the centre-offset distribution $\Delta_r$, and the Gaussian mixture model (GMM) fitted to the parameter space, as presented in Vallés-Pérez, Bonafede & Dolag (A&A accepted; *soon in arXiv*)
 
 ## Installation
 
@@ -31,8 +31,8 @@ If the global properties of the system are known, evaluate the model on a grid o
 
 ```python
 M500c = 8e13   # halo mass
-M12 = 0.5      # model parameter (see paper for definition)
-fEdd = 0.1     # model parameter (see paper for definition)
+M12 = 0.5      # stellar mass ratio between the most massive satellite and the BCG (see paper for definition)
+fEdd = 0.1     # Eddington ratio of the central SMBH (see paper for definition)
 
 x = np.geomspace(1e-2, 3, 200)  # r / R500c
 ne = PrIDe.model_z2.f_model(x, M500c, M12, fEdd)  # n_e in cm^-3, comoving
@@ -88,7 +88,7 @@ If you use this package, please cite:
 
 ## License
 
-TBD
+The code is licensed under the GNU GPL 3.0. Attribution for the use of the library, the fitting models, and any work derived from this is due to David Vallés-Pérez.
 
 ## Contact
 
