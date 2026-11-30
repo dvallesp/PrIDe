@@ -1,5 +1,9 @@
 # PrIDe: protoICMdensities
 
+<div style="height: 80%; overflow: hidden;">
+  <img src="./logo/pride_logo.png" style="width: 100%; object-fit: cover;">
+</div>
+
 `PrIDe` (the `protoICMdensities` package) provides comoving electron density profiles for the intracluster medium (ICM) of protoclusters. It implements the models for the electron density profile $n_e(r)$, the centre-offset distribution $\Delta_r$, and the Gaussian mixture model (GMM) fitted to the parameter space, as presented in Vallés-Pérez, Bonafede & Dolag (A&A accepted; *soon in arXiv*)
 
 ## Installation
@@ -92,4 +96,4 @@ The code is licensed under the GNU GPL 3.0. Attribution for the use of the libra
 
 ## Contact
 
-(mailto:david.valles-perez@uv.es)[David Vallés-Pérez]
+[David Vallés-Pérez](mailto:david.valles-perez@uv.es)
